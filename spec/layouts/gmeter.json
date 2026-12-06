@@ -1,0 +1,11 @@
+{
+ "v": 1,
+ "name": "G-meter",
+ "bg": "#000000",
+ "widgets": [
+  {
+   "type": "app",
+   "app": "gmeter"
+  }
+ ]
+}

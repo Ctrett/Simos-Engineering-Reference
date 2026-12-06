@@ -1,0 +1,45 @@
+# Every value the system knows. Units are SI-ish base units; the display unit is chosen per gauge/app.
+# id: stable 16-bit number used on the wire. Never reuse or renumber an id.
+#   0x0001-0x0FFF engine/ECU   0x1000-0x1FFF transmission/chassis   0x2000-0x2FFF derived
+#   0x3000-0x3FFF GPS/IMU/timing (from the leader gauge)   0x7000-0x7FFF reserved for user-defined
+# unit: kpa, c, rpm, kmh, pct, deg, lambda, v, nm, krpm, gear, g, m, s, deg_coord, count
+# min/max: default display range.
+
+channels:
+  - {id: 0x0001, key: rpm,          name: Engine speed,      unit: rpm,    min: 0,    max: 7500}
+  - {id: 0x0002, key: map,          name: Manifold pressure, unit: kpa,    min: 0,    max: 300}
+  - {id: 0x0003, key: map_target,   name: Boost target,      unit: kpa,    min: 0,    max: 300}
+  - {id: 0x0004, key: baro,         name: Ambient pressure,  unit: kpa,    min: 60,   max: 110}
+  - {id: 0x0005, key: lambda,       name: Lambda,            unit: lambda, min: 0.6,  max: 1.4}
+  - {id: 0x0006, key: lambda_target,name: Lambda target,     unit: lambda, min: 0.6,  max: 1.4}
+  - {id: 0x0007, key: ign,          name: Ignition timing,   unit: deg,    min: -15,  max: 40}
+  - {id: 0x0008, key: speed,        name: Vehicle speed,     unit: kmh,    min: 0,    max: 300}
+  - {id: 0x0009, key: pedal,        name: Accelerator pedal, unit: pct,    min: 0,    max: 100}
+  - {id: 0x000A, key: coolant,      name: Coolant temp,      unit: c,      min: 0,    max: 130}
+  - {id: 0x000B, key: oil_temp,     name: Oil temp,          unit: c,      min: 0,    max: 150}
+  - {id: 0x000C, key: iat,          name: Intake air temp,   unit: c,      min: -20,  max: 80}
+  - {id: 0x000D, key: knock1,       name: Knock pull cyl 1,  unit: deg,    min: -10,  max: 0}
+  - {id: 0x000E, key: knock2,       name: Knock pull cyl 2,  unit: deg,    min: -10,  max: 0}
+  - {id: 0x000F, key: knock3,       name: Knock pull cyl 3,  unit: deg,    min: -10,  max: 0}
+  - {id: 0x0010, key: knock4,       name: Knock pull cyl 4,  unit: deg,    min: -10,  max: 0}
+  - {id: 0x0011, key: batt,         name: Battery,           unit: v,      min: 10,   max: 16}
+  - {id: 0x0012, key: turbo_speed,  name: Turbo speed,       unit: krpm,   min: 0,    max: 200}
+  - {id: 0x0013, key: wastegate,    name: Wastegate position,unit: pct,    min: 0,    max: 100}
+  - {id: 0x0014, key: torque,       name: Engine torque,     unit: nm,     min: 0,    max: 600}
+  - {id: 0x1001, key: gear,         name: Gear,              unit: gear,   min: 0,    max: 7}
+  # derived (computed on the receiving device, never polled)
+  - {id: 0x2001, key: boost,        name: Boost,             unit: kpa,    min: -100, max: 200, formula: "map - baro"}
+  - {id: 0x2002, key: boost_target, name: Boost target,      unit: kpa,    min: -100, max: 200, formula: "map_target - baro"}
+  - {id: 0x2003, key: knock_max,    name: Knock pull (worst),unit: deg,    min: -10,  max: 0,   formula: "min(knock1,knock2,knock3,knock4)"}
+  - {id: 0x2004, key: afr,          name: AFR (gasoline),    unit: count,  min: 9,    max: 20,  formula: "lambda * 14.7"}
+  # leader gauge
+  - {id: 0x3001, key: gps_speed,    name: GPS speed,         unit: kmh,    min: 0,    max: 300}
+  - {id: 0x3002, key: gps_lat,      name: Latitude,          unit: deg_coord}
+  - {id: 0x3003, key: gps_lon,      name: Longitude,         unit: deg_coord}
+  - {id: 0x3004, key: gps_course,   name: Heading,           unit: deg,    min: 0,    max: 360}
+  - {id: 0x3005, key: gps_sats,     name: Satellites,        unit: count,  min: 0,    max: 40}
+  - {id: 0x3010, key: g_lat,        name: Lateral G,         unit: g,      min: -1.5, max: 1.5}
+  - {id: 0x3011, key: g_long,       name: Longitudinal G,    unit: g,      min: -1.5, max: 1.5}
+  - {id: 0x3020, key: lap_time,     name: Current lap,       unit: s}
+  - {id: 0x3021, key: lap_delta,    name: Lap delta,         unit: s,      min: -5,   max: 5}
+  - {id: 0x3022, key: perf_elapsed, name: Perf timer,        unit: s}

@@ -1,0 +1,33 @@
+# Simos 18.1 / 18.10 (VW/Audi MQB 1.8T/2.0T Gen3). UDS service 0x22 on the engine ECU.
+# Request 0x7E0, response 0x7E8, ISO-TP. Up to 8 DIDs per request (what SimosTools does).
+# value = formula applied to the raw integer x (len bytes, big-endian, signed if signed: true).
+# Conversions derived from SimosTools PIDList22-USA.csv.
+car: simos18
+name: VW/Audi Simos 18 (MQB)
+ecu: {tx: 0x7E0, rx: 0x7E8, max_dids_per_request: 8}
+reads:
+  rpm:           {did: 0xF40C, len: 2, formula: "x / 4"}
+  map:           {did: 0x39C0, len: 2, formula: "x / 10"}
+  map_target:    {did: 0x39C1, len: 2, formula: "x / 10"}
+  baro:          {did: 0x13CA, len: 2, formula: "x / 120.6017666543982"}
+  lambda:        {did: 0x10C0, len: 2, formula: "x / 69.6598639456 / 14.7"}
+  lambda_target: {did: 0xF444, len: 2, formula: "x / 2229.11564626 / 14.7"}
+  ign:           {did: 0x2004, len: 2, signed: true, formula: "x / 100"}
+  speed:         {did: 0x2033, len: 2, formula: "x / 100"}
+  pedal:         {did: 0x1070, len: 2, formula: "x / 10.24"}
+  coolant:       {did: 0xF405, len: 1, formula: "x - 40"}
+  oil_temp:      {did: 0x202F, len: 2, formula: "x / 10 - 273.15"}
+  iat:           {did: 0x1001, len: 1, formula: "x * 0.75 - 48"}
+  knock1:        {did: 0x200A, len: 2, signed: true, formula: "x / 100"}
+  knock2:        {did: 0x200B, len: 2, signed: true, formula: "x / 100"}
+  knock3:        {did: 0x200C, len: 2, signed: true, formula: "x / 100"}
+  knock4:        {did: 0x200D, len: 2, signed: true, formula: "x / 100"}
+  gear:          {did: 0x210F, len: 2, formula: "x + 1"}
+  batt:          {did: 0x14A6, len: 1, formula: "x * 0.1015625"}
+  turbo_speed:   {did: 0x1040, len: 2, formula: "x / 163.84"}
+  wastegate:     {did: 0x39A2, len: 2, formula: "100 - x / 100"}
+  torque:        {did: 0x437C, len: 2, signed: true, formula: "x / 10"}
+# Default poll rates in Hz when a gauge doesn't say (the hub goes as fast as the bus allows for subscribed channels).
+default_rate: {rpm: 20, map: 20, map_target: 10, lambda: 20, ign: 20, pedal: 20, speed: 10, knock1: 10,
+               knock2: 10, knock3: 10, knock4: 10, gear: 5, coolant: 1, oil_temp: 1, iat: 2, baro: 0.2,
+               batt: 0.5, turbo_speed: 10, wastegate: 10, torque: 10, lambda_target: 10}

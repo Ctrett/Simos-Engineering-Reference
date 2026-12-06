@@ -1,0 +1,11 @@
+{
+ "v": 1,
+ "name": "Lap timer",
+ "bg": "#000000",
+ "widgets": [
+  {
+   "type": "app",
+   "app": "lap"
+  }
+ ]
+}

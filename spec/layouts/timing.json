@@ -1,0 +1,52 @@
+{
+ "v": 1,
+ "name": "Timing",
+ "bg": "#000000",
+ "widgets": [
+  {
+   "type": "label",
+   "text": "TIMING",
+   "x": 233,
+   "y": 100,
+   "font": "m",
+   "color": "accent"
+  },
+  {
+   "type": "value",
+   "ch": "ign",
+   "x": 233,
+   "y": 200,
+   "font": "l",
+   "dec": 1
+  },
+  {
+   "type": "label",
+   "text": "KNOCK PULL / CYL",
+   "x": 233,
+   "y": 275,
+   "font": "s",
+   "color": "sub"
+  },
+  {
+   "type": "bars",
+   "chs": [
+    "knock1",
+    "knock2",
+    "knock3",
+    "knock4"
+   ],
+   "x": 118,
+   "y": 290,
+   "w": 44,
+   "h": 80,
+   "gap": 18,
+   "min": 0,
+   "max": 6,
+   "warn": 3
+  },
+  {
+   "type": "shift",
+   "r": 230
+  }
+ ]
+}
