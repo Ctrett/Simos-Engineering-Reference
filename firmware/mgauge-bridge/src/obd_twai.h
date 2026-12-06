@@ -12,6 +12,7 @@ struct Response {
 };
 
 bool begin(int txPin, int rxPin);
+void end();                                  // stop and uninstall the driver (before deep sleep)
 void loop();                                 // call often: receives frames, sends flow control
 bool ready();                                // driver running and not bus-off
 bool send(const uint8_t* uds, size_t len);   // one UDS request (up to 250 bytes)

@@ -119,6 +119,13 @@ bool begin(int txPin, int rxPin) {
   return gRunning;
 }
 
+void end() {
+  if (!gRunning) return;
+  twai_stop();
+  twai_driver_uninstall();
+  gRunning = false;
+}
+
 void loop() {
   if (!gRunning) return;
   twai_status_info_t s;

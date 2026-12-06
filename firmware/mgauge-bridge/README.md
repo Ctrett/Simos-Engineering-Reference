@@ -20,11 +20,36 @@ and it shows the data.
 | `mgauge-bridge_twai_0x0.bin` | OBD port through an SN65HVD230 | 3V3, GND, CTX→**GPIO4**, CRX→**GPIO5**, CANH→OBD pin 6, CANL→OBD pin 14, OBD pin 16 (12 V) → 5 V buck → 5V/GND |
 | `mgauge-bridge_a0_ble_0x0.bin` | Macchina A0 over Bluetooth | None. Only power the board. SimosTools can't connect to the A0 while this runs |
 
-`twai` leaves the A0 free for SimosTools. Remove the 120 Ω jumper on the SN65HVD230 module, because the
+`twai` leaves the A0 free for SimosTools. For a self-contained dongle with sleep, see
+[OBD dongle](#obd-dongle-env-twai) below. Remove the 120 Ω jumper on the SN65HVD230 module, because the
 car's bus is already terminated.
 
 Flash at address **0x0** (https://www.espboards.dev/tools/program/, or `pio run -e <env> -t upload`).
 The serial monitor (115200, native USB port) prints a status line every second.
+
+## OBD dongle (env `twai`)
+
+```
+OBD 16 (+12V) ─[1A fuse]─┬─ buck IN+        buck OUT+ (set to 5.0 V first!) ─ DevKit 5V
+                         └─ 100k ─┬─ DevKit GPIO6   (battery sense, for sleep)
+                                  ├─ 22k ─ GND
+                                  └─ 100nF ─ GND
+OBD 4/5 (GND) ─────────── buck IN-          buck OUT- ─ DevKit GND
+DevKit 3V3 / GND / GPIO4 / GPIO5 ─ SN65HVD230 3V3 / GND / CTX / CRX
+SN65HVD230 CANH ─ OBD 6      SN65HVD230 CANL ─ OBD 14   (120 Ω resistor "121" removed)
+```
+
+**Sleep.** OBD pin 16 stays live with the car off, and an awake DevKit draws about 0.1 A. With the
+battery divider fitted, the dongle deep-sleeps when the ECU has not answered for 60 s and the
+battery is below 13.0 V. It wakes every 15 s, reads the voltage without starting the radio, and
+starts fully once the engine runs (alternator above 13.2 V), or straight away on CAN traffic.
+With only the ignition on (engine off) it stays asleep. While the ECU isn't answering, it sends
+one request every 2 s instead of continuously. Without the divider, sleep is skipped automatically.
+
+Sleep current depends on the board: the DevKit's power LED, USB chip and regulator, plus the buck
+converter, usually add up to a few mA (about 0.1 Ah a day). Remove the power LED to save more.
+
+To reflash a sleeping dongle, hold **BOOT**, tap **RST**, release BOOT, then flash.
 
 ## Gauge settings (Waveshare running M-Gauge)
 

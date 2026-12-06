@@ -168,7 +168,12 @@ void pollEcu() {
     awaiting = false;
     current.n = 0;
   }
-  if (!awaiting && now - sentAt >= MIN_REQUEST_GAP_MS) sendNextRequest();
+  uint32_t gap = MIN_REQUEST_GAP_MS;
+#if SOURCE_TWAI
+  // ECU not answering (car off?): only try every 2 s so we don't keep the car's network awake
+  if (!lastReplyAt || now - lastReplyAt > 5000) gap = 2000;
+#endif
+  if (!awaiting && now - sentAt >= gap) sendNextRequest();
 }
 
 // ======================= demo values =======================
@@ -337,12 +342,85 @@ void sendBurst(const Frame* frames, uint8_t n) {
   }
 }
 
+// ======================= sleep (twai) =======================
+#if SOURCE_TWAI && SLEEP_ENABLE
+#include <esp_sleep.h>
+#include <driver/gpio.h>
+#define USE_SLEEP 1
+
+RTC_DATA_ATTR bool rtcSkipCanWake = false;     // last CAN wake-up didn't find the ECU
+bool vbatFitted = false;
+
+float readVbat() {
+  uint32_t mv = 0;
+  for (int i = 0; i < 16; i++) mv += analogReadMilliVolts(VBAT_ADC_PIN);
+  return mv / 16.0f / 1000.0f * (VBAT_R_TOP_K + VBAT_R_BOTTOM_K) / VBAT_R_BOTTOM_K;
+}
+
+// A floating pin can read anything; with a pull-down it reads ~0 unless the divider is there.
+bool detectDivider() {
+  analogReadMilliVolts(VBAT_ADC_PIN);
+  gpio_pulldown_en((gpio_num_t)VBAT_ADC_PIN);
+  delay(2);
+  uint32_t mv = 0;
+  for (int i = 0; i < 8; i++) mv += analogReadMilliVolts(VBAT_ADC_PIN);
+  gpio_pulldown_dis((gpio_num_t)VBAT_ADC_PIN);
+  return mv / 8 > 300;
+}
+
+void goToSleep(bool allowCanWake) {
+  Serial.printf("# sleeping (check every %d s%s)\n", SLEEP_CHECK_S, allowCanWake ? ", or on CAN traffic" : "");
+  Serial.flush();
+  obd::end();
+  esp_now_deinit();
+  WiFi.mode(WIFI_OFF);
+  esp_sleep_enable_timer_wakeup((uint64_t)SLEEP_CHECK_S * 1000000ULL);
+  if (allowCanWake) esp_sleep_enable_ext0_wakeup((gpio_num_t)TWAI_RX_PIN, 0);  // CAN dominant bit = low
+  esp_deep_sleep_start();
+}
+
+// Called first thing in setup(): on a timer wake-up, go straight back to sleep
+// unless the engine is running, without starting the radio.
+void sleepCheckAtBoot() {
+  vbatFitted = detectDivider();
+  if (!vbatFitted) {
+    Serial.println("# no battery divider on VBAT_ADC_PIN - sleep disabled");
+    return;
+  }
+  esp_sleep_wakeup_cause_t why = esp_sleep_get_wakeup_cause();
+  float v = readVbat();
+  if (why == ESP_SLEEP_WAKEUP_TIMER && v < VBAT_RUN_V) goToSleep(!rtcSkipCanWake);
+  if (why == ESP_SLEEP_WAKEUP_TIMER) rtcSkipCanWake = false;     // engine running: normal start
+  Serial.printf("# woke up: %s, battery %.1f V\n",
+                why == ESP_SLEEP_WAKEUP_TIMER ? "engine running" : why == ESP_SLEEP_WAKEUP_EXT0 ? "CAN traffic" : "power on", v);
+  if (why == ESP_SLEEP_WAKEUP_EXT0) rtcSkipCanWake = true;      // cleared again once the ECU answers
+}
+
+uint32_t lastVbatAt = 0;
+float vbatNow = 0;
+void sleepCheckLoop() {
+  if (!vbatFitted) return;
+  uint32_t now = millis();
+  if (now - lastVbatAt < 1000) return;
+  lastVbatAt = now;
+  vbatNow = readVbat();
+  if (replyCount) rtcSkipCanWake = false;
+  uint32_t quietFor = lastReplyAt ? now - lastReplyAt : now;
+  if (quietFor > SLEEP_AFTER_MS && vbatNow < VBAT_STAY_V) goToSleep(!rtcSkipCanWake);
+}
+#else
+#define USE_SLEEP 0
+#endif
+
 // ======================= main =======================
 uint32_t lastSendAt = 0, lastLogAt = 0, framesSent = 0;
 
 void setup() {
   Serial.begin(115200);
   delay(300);
+#if USE_SLEEP
+  sleepCheckAtBoot();
+#endif
   if (ESPNOW_CHANNEL) Serial.printf("\n# M-Gauge bridge, source: %s, ESP-NOW channel %d\n", ecu::name(), ESPNOW_CHANNEL);
   else Serial.printf("\n# M-Gauge bridge, source: %s, ESP-NOW on all channels 1-13\n", ecu::name());
   espNowOk = espNowBegin();
@@ -355,6 +433,9 @@ void setup() {
 
 void loop() {
   ecu::loop();
+#if USE_SLEEP
+  sleepCheckLoop();
+#endif
 #if SOURCE_DEMO
   demoValues();
 #else
@@ -375,6 +456,9 @@ void loop() {
                   SOURCE_DEMO ? "demo" : (ecu::ready() ? "up" : "down"), (unsigned long)replyCount,
                   (unsigned long)framesSent, val(P_RPM), val(P_MAP), val(P_MAP_SP), val(P_IAT), val(P_COOLANT),
                   val(P_OIL), lambda(P_AFR), val(P_IGN));
+#if USE_SLEEP
+    if (vbatFitted) Serial.printf("  battery=%.1fV\n", vbatNow);
+#endif
   }
   delay(1);
 }
