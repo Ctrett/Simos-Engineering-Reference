@@ -94,6 +94,23 @@ inline const ChannelInfo* channelByKey(const char* key) {
   return nullptr;
 }
 
+// Derived channels: computed from other channels, never polled. compute() gets the source values
+// in the order of sources[]; the caller should treat any NaN source as 'not available'.
+template <typename... T> inline float dmin(float a, T... r) { float m = a; ((m = r < m ? r : m), ...); return m; }
+template <typename... T> inline float dmax(float a, T... r) { float m = a; ((m = r > m ? r : m), ...); return m; }
+struct DerivedChannel { uint16_t channel; uint8_t count; uint16_t sources[4]; float (*compute)(const float* in); };
+constexpr int DERIVED_COUNT = 4;
+inline const DerivedChannel DERIVED[DERIVED_COUNT] = {
+  {CH_BOOST, 2, {CH_MAP, CH_BARO}, [](const float* in) -> float { return in[0] - in[1]; }},
+  {CH_BOOST_TARGET, 2, {CH_MAP_TARGET, CH_BARO}, [](const float* in) -> float { return in[0] - in[1]; }},
+  {CH_KNOCK_MAX, 4, {CH_KNOCK1, CH_KNOCK2, CH_KNOCK3, CH_KNOCK4}, [](const float* in) -> float { return dmin(in[0],in[1],in[2],in[3]); }},
+  {CH_AFR, 1, {CH_LAMBDA}, [](const float* in) -> float { return in[0] * 14.7f; }},
+};
+inline const DerivedChannel* derivedById(uint16_t id) {
+  for (auto& d : DERIVED) if (d.channel == id) return &d;
+  return nullptr;
+}
+
 struct EcuRead { uint16_t channel; uint16_t did; uint8_t len; bool isSigned; float (*convert)(float x); float defaultHz; };
 // VW/Audi Simos 18 (MQB)
 constexpr uint16_t SIMOS18_TX = 0x7e0, SIMOS18_RX = 0x7e8;

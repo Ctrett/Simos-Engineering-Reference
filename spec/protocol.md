@@ -27,8 +27,8 @@ the user changes it). Max 250 bytes per packet.
 | 0x03 | `SUBSCRIBE` | gauges, on screen change and every 2 s | `rate_hz u8` wanted for all, `count u8`, `count` × `channel u16` |
 | 0x04 | `EVENT` | any | `event u8`, `arg` (see below) |
 | 0x05 | `GPS` | leader, every fix | `lat f64`, `lon f64`, `speed_kmh f32`, `course f32`, `sats u8`, `fix u8`, `tod_ms u32` (UTC ms of day) |
-| 0x06 | `FILE` | leader → one device | `target id[3]`, `transfer u8`, `offset u32`, `total u32`, `path_len u8`, `path`, data (rest). Receiver replies `ACK`. |
-| 0x07 | `ACK` | any | `target id[3]`, `transfer u8`, `offset u32`, `status u8` (0 ok, 1 bad offset, 2 storage full, 3 error) |
+| 0x06 | `FILE` | leader → one device | `target id[3]`, `transfer u8`, `offset u32`, `total u32`, `path_len u8`, `path`, data (rest). Receiver replies `ACK`. Only paths under `/cfg/` are accepted. |
+| 0x07 | `ACK` | any | `target id[3]`, `transfer u8`, `offset u32` = next byte expected, `status u8` (0 ok, 1 bad offset, 2 storage full, 3 error) |
 | 0x08 | `PAIR` | hub (offer) / gauge (join) | offer: `new network id u32`, `expires_s u8`. join: `network id u32` |
 | 0x09 | `CHANNEL` | hub | `wifi_channel u8`, `switch_in_ms u16` |
 
@@ -117,7 +117,7 @@ The device notifies `bulk` with `offset u32` every 16 KB as flow control; the ap
 |---|---|
 | `/cfg/settings.json` | All settings above |
 | `/cfg/screens/<name>.json` | Layouts, see layout.md |
-| `/logs/<yyyymmdd_hhmmss>.csv` | Datalog (SD) |
+| `/logs/log_NNNN.csv` | Datalog (SD), one per drive |
 | `/logs/perf.csv`, `/logs/laps.csv` | Results (SD) |
 | `/cfg/tracks.json` | Saved start/finish lines |
 
