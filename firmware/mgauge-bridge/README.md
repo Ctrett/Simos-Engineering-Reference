@@ -91,6 +91,8 @@ about 10 times a second each. If the `espnow-sniffer` always shows the same chan
 | User Chan 1 | Turbo speed, krpm (1040) |
 | User Chan 2 | Engine torque, Nm (437C) |
 
+The bridge also sends frame **0x5F0** (knock pull per cylinder, signed, deg x100). M-Gauge ignores it; the `dash-gauge` firmware uses it.
+
 To give the user channels proper names, open the M-Gauge web config, edit `canmap.conf`, and replace the
 `SIGNAL:65` and `SIGNAL:66` lines with:
 

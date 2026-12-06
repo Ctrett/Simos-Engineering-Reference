@@ -280,6 +280,11 @@ uint8_t buildFrames(Frame* out) {
   Frame& f538 = frame(0x538);
   put(f538, 0, val(P_TURBO), 10, false);       // User Chan 1 = turbo speed krpm
   put(f538, 2, val(P_TORQUE), 10, true);       // User Chan 2 = torque Nm
+
+  // Not part of the MaxxECU layout (M-Gauge ignores it): knock pull per cylinder, deg x100,
+  // for the dash-gauge firmware's timing screen.
+  Frame& f5f0 = frame(0x5F0);
+  for (int c = 0; c < 4; c++) put(f5f0, c * 2, val(knock[c]), 100, true);
   return n;
 }
 
