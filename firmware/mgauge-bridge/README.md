@@ -34,11 +34,14 @@ The serial monitor (115200, native USB port) prints a status line every second.
 | ESP-NOW Mode | **Client** |
 | ESP-NOW MAC filter | Off |
 | Demo mode | Off |
-| Enable WiFi | Off. In testing, ESP-NOW only showed up on channel 1 with WiFi off |
+| Enable WiFi | Off. With WiFi on, the gauge sent no ESP-NOW at all. Turn it on only to use the web config, then off again |
 
-Swipe up or down on a gauge screen to save, then power-cycle the gauge. If nothing shows up, change
-`ESPNOW_CHANNEL` in `src/config.h` to match the gauge's channel. The `espnow-sniffer` tool shows which
-channel that is.
+Swipe up or down on a gauge screen to save, then power-cycle the gauge.
+
+M-Gauge has no channel setting, and its channel changes: one capture showed channel 1, another channel 5.
+So by default (`ESPNOW_CHANNEL 0` in `src/config.h`) the bridge repeats every burst on channels 1–13,
+about 10 times a second each. If the `espnow-sniffer` always shows the same channel for your gauge, set
+`ESPNOW_CHANNEL` to it for a faster update rate.
 
 ## What shows up where
 

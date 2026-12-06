@@ -1,10 +1,12 @@
 #pragma once
 
 // ---- ESP-NOW ----
-// Wi-Fi channel the M-Gauge listens on. The capture showed an M-Gauge host on channel 1.
-#define ESPNOW_CHANNEL 1
+// Wi-Fi channel the M-Gauge listens on. 0 = send every burst on all channels 1-13
+// (M-Gauge's channel isn't fixed: captures showed channel 1 on one boot, channel 5 on another).
+// If you know the gauge's channel, set it here for a faster update rate.
+#define ESPNOW_CHANNEL 0
 // How often the full set of frames is broadcast (an M-Gauge host sends every ~100 ms).
-#define SEND_INTERVAL_MS 50
+#define SEND_INTERVAL_MS 100
 // Stop broadcasting if the ECU hasn't answered for this long (gauge then shows no data).
 #define DATA_STALE_MS 2000
 

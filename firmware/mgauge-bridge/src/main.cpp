@@ -282,16 +282,22 @@ uint8_t buildFrames(Frame* out) {
 const uint8_t kBroadcast[6] = {0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF};
 bool espNowOk = false;
 
+volatile int16_t txPending = 0;
+void onSent(const wifi_tx_info_t*, esp_now_send_status_t) { txPending--; }
+
+void setChannel(uint8_t ch) { esp_wifi_set_channel(ch, WIFI_SECOND_CHAN_NONE); }
+
 bool espNowBegin() {
   WiFi.mode(WIFI_STA);
   WiFi.disconnect();
   esp_wifi_set_promiscuous(true);              // allows changing channel without an AP
-  esp_wifi_set_channel(ESPNOW_CHANNEL, WIFI_SECOND_CHAN_NONE);
+  setChannel(ESPNOW_CHANNEL ? ESPNOW_CHANNEL : 1);
   esp_wifi_set_promiscuous(false);
   if (esp_now_init() != ESP_OK) return false;
+  esp_now_register_send_cb(onSent);
   esp_now_peer_info_t peer = {};
   memcpy(peer.peer_addr, kBroadcast, 6);
-  peer.channel = ESPNOW_CHANNEL;
+  peer.channel = 0;                            // 0 = whatever channel the radio is on now
   peer.ifidx = WIFI_IF_STA;
   peer.encrypt = false;
   return esp_now_add_peer(&peer) == ESP_OK;
@@ -306,8 +312,29 @@ void sendFrame(const Frame& f) {
   p[10] = (f.id >> 16) & 0xFF;
   p[11] = (f.id >> 24) & 0xFF;
   memcpy(p + 12, f.d, 8);
-  esp_now_send(kBroadcast, p, sizeof(p));
+  if (esp_now_send(kBroadcast, p, sizeof(p)) == ESP_OK) txPending++;
   delayMicroseconds(300);                      // don't overrun the Wi-Fi TX queue
+}
+
+// Wait until the radio has actually sent what we queued (before switching channel).
+void waitTxDone() {
+  uint32_t t0 = millis();
+  while (txPending > 0 && millis() - t0 < 20) delayMicroseconds(100);
+  txPending = 0;
+}
+
+// Send one burst. ESPNOW_CHANNEL 0: repeat it on channels 1-13, because M-Gauge's
+// channel isn't fixed (captures showed it on channel 1 one boot and channel 5 another).
+void sendBurst(const Frame* frames, uint8_t n) {
+  if (ESPNOW_CHANNEL) {
+    for (uint8_t i = 0; i < n; i++) sendFrame(frames[i]);
+    return;
+  }
+  for (uint8_t ch = 1; ch <= 13; ch++) {
+    setChannel(ch);
+    for (uint8_t i = 0; i < n; i++) sendFrame(frames[i]);
+    waitTxDone();
+  }
 }
 
 // ======================= main =======================
@@ -316,7 +343,8 @@ uint32_t lastSendAt = 0, lastLogAt = 0, framesSent = 0;
 void setup() {
   Serial.begin(115200);
   delay(300);
-  Serial.printf("\n# M-Gauge bridge, source: %s, ESP-NOW channel %d\n", ecu::name(), ESPNOW_CHANNEL);
+  if (ESPNOW_CHANNEL) Serial.printf("\n# M-Gauge bridge, source: %s, ESP-NOW channel %d\n", ecu::name(), ESPNOW_CHANNEL);
+  else Serial.printf("\n# M-Gauge bridge, source: %s, ESP-NOW on all channels 1-13\n", ecu::name());
   espNowOk = espNowBegin();
   Serial.println(espNowOk ? "# ESP-NOW ready" : "# ESP-NOW init FAILED");
   ecu::begin();
@@ -338,7 +366,7 @@ void loop() {
     lastSendAt = now;
     Frame frames[12];
     uint8_t n = buildFrames(frames);
-    for (uint8_t i = 0; i < n; i++) sendFrame(frames[i]);
+    sendBurst(frames, n);
     framesSent += n;
   }
   if (now - lastLogAt >= 1000) {
