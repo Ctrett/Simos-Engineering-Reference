@@ -14,3 +14,14 @@ These files are the contract between the firmware and the phone app: **change th
 
 `tools/gen_channels.py` turns `channels.yaml` + a car file into `channels_gen.h` (firmware) and
 `channels_gen.dart` (app). Never edit the generated files by hand.
+
+## Open issues (to fix in the next spec revision)
+
+1. **BLE has no authentication.** Anyone in range can change settings or push firmware (sha256 only proves integrity). Plan: bonding with passkey shown on the gauge, and signed firmware images. **Must fix before beta.**
+2. `cmd` responses are not fragmented; values larger than MTU−3 (long `alerts` lists, big `LIST`s) are cut off. Add a "more follows" flag or move large replies to `bulk`.
+3. No pairing acknowledgement: a gauge only knows it joined when it hears the hub's HELLO with the new network id.
+4. OTA/bulk loss recovery is implicit (device ignores out-of-order chunks; app resends from the last flow-control offset). Write it down.
+5. "Release the bus" (architecture.md) has no BLE op yet.
+6. SUBSCRIBE `rate_hz`: 0 = car default rate, 255 = as fast as possible. Make this explicit.
+7. Firmware rollback: hub uses the IDF bootloader (rolls back after one unconfirmed boot); gauge uses its own 3-try counter. Pick one behaviour.
+8. Gauge still hand-codes derived channels; switch it to the generated `DERIVED[]` table.

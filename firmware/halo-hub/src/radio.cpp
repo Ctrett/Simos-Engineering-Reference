@@ -5,6 +5,8 @@
 #include <esp_wifi.h>
 #include <freertos/queue.h>
 
+#include <atomic>
+
 namespace radio {
 namespace {
 
@@ -13,8 +15,8 @@ bool gOk = false;
 uint8_t gChannel = 1;
 uint8_t gMac[6] = {0};
 QueueHandle_t gRxQueue = nullptr;
-volatile int16_t gTxPending = 0;
-volatile uint32_t gSendFailures = 0;
+std::atomic<int> gTxPending{0};
+std::atomic<uint32_t> gSendFailures{0};
 
 void onSent(const esp_now_send_info_t*, esp_now_send_status_t) { gTxPending--; }
 

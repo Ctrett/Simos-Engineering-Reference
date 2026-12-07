@@ -105,7 +105,7 @@ The device notifies `bulk` with `offset u32` every 16 KB as flow control; the ap
 | `screens` | array of layout file paths in page order | gauge |
 | `link_group` | 0 = independent, 1–8 = pages follow other gauges in that group | gauge |
 | `brightness` | 0–255, `auto_dim` bool | gauge |
-| `alerts` | `[{"ch":"oil_temp","warn":120,"crit":130}]` (units: channel base units) | all, hub evaluates |
+| `alerts` | `[{"ch":"oil_temp","warn":120,"crit":130}]` (channel base units). A low limit (e.g. battery) is written with `crit` < `warn`; `"below": true` may be added for clarity. Give both limits for a low limit (the hub infers direction from their order) | all, hub evaluates |
 | `shift` | `{"rpm":[5800,6000,6200,6400]}` | hub |
 | `log` | `{"hz":20,"auto":true,"pre_s":10}` | leader |
 | `mgauge_compat` | bool | hub |

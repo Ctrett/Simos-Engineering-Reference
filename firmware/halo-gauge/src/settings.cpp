@@ -94,7 +94,8 @@ bool setKey(const char* key, JsonVariantConst v) {
       if (n >= MAX_ALERTS) break;
       const halo::ChannelInfo* c = halo::channelByKey(a["ch"] | "");
       if (!c) continue;
-      gS.alerts[n++] = {c->id, a["warn"] | NAN, a["crit"] | NAN, a["below"] | false};
+      float w = a["warn"] | NAN, cr = a["crit"] | NAN;
+      gS.alerts[n++] = {c->id, w, cr, a["below"] | (!isnan(w) && !isnan(cr) && cr < w)};   // crit < warn = low limit
     }
     gS.alertCount = n;
   } else if (!strcmp(key, "shift")) {
