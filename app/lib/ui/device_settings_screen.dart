@@ -144,7 +144,7 @@ class _DeviceSettingsScreenState extends State<DeviceSettingsScreen> {
                 _shift(),
               ],
               if (_has('alerts')) ...[
-                SectionLabel('Alerts (base units: °C, kPa)',
+                SectionLabel('Alerts (°C, kPa; crit < warn = low limit)',
                     trailing: IconButton(icon: const Icon(Icons.add, color: HaloColors.accent), onPressed: _addAlert)),
                 ..._alerts(),
               ],

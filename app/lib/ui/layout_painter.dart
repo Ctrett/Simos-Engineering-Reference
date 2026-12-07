@@ -3,13 +3,14 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 
 import '../gen/channels_gen.dart';
+import '../protocol/alerts.dart';
 import '../protocol/layout.dart';
 import '../protocol/units.dart';
 import '../state/live_data.dart';
 import 'theme.dart';
 
 /// Alert limits (base units) per channel key, from the `alerts` setting.
-typedef AlertLimits = Map<String, ({double? warn, double? crit})>;
+typedef AlertLimits = Map<String, AlertLimit>;
 
 /// Resolved numbers for one widget's channel, in display units.
 class _Ch {
@@ -22,11 +23,8 @@ class _Ch {
   double frac(double v) => max == min ? 0 : ((v - min) / (max - min)).clamp(0.0, 1.0);
 
   /// 0 normal, 1 warn, 2 crit.
-  int level(double v) {
-    if (crit != null && v >= crit!) return 2;
-    if (warn != null && v >= warn!) return 1;
-    return 0;
-  }
+  bool get below => AlertLimit(warn: warn, crit: crit).below;
+  int level(double v) => AlertLimit(warn: warn, crit: crit).level(v);
 }
 
 /// Draws a layout (spec/layout.md) on the 466 x 466 canvas, scaled to the
@@ -208,7 +206,7 @@ class LayoutPainter extends CustomPainter {
     // Track.
     c.drawArc(rect, startRad, sweepRad, false, stroke..color = HaloColors.dim);
     // Warn zone hint on the track.
-    if (ch.warn != null) {
+    if (ch.warn != null && !ch.below) {
       final f = ch.frac(ch.warn!);
       c.drawArc(rect, _angle(w, f), sweepRad * (1 - f), false,
           stroke..color = HaloColors.crit.withValues(alpha: 0.22));
@@ -216,9 +214,10 @@ class LayoutPainter extends CustomPainter {
     // Fill: min -> value, red past warn.
     if (ch.value != null) {
       final fv = ch.frac(ch.value!);
-      final fw = ch.warn == null ? 1.0 : ch.frac(ch.warn!);
+      final fw = ch.warn == null || ch.below ? 1.0 : ch.frac(ch.warn!);
       final f1 = math.min(fv, fw);
-      if (f1 > 0) c.drawArc(rect, startRad, sweepRad * f1, false, stroke..color = color);
+      final fillCol = ch.below ? _levelColor(ch.level(ch.value!), color) : color;
+      if (f1 > 0) c.drawArc(rect, startRad, sweepRad * f1, false, stroke..color = fillCol);
       if (fv > fw) {
         c.drawArc(rect, _angle(w, fw), sweepRad * (fv - fw), false, stroke..color = HaloColors.crit);
       }
@@ -310,15 +309,17 @@ class LayoutPainter extends CustomPainter {
       final rect = Rect.fromLTWH(x0 + i * (bw + gap), y0, bw, bh);
       const rad = Radius.circular(6);
       c.drawRRect(RRect.fromRectAndRadius(rect, rad), Paint()..color = HaloColors.dim);
-      if (ch.value != null) {
-        final f = ch.frac(ch.value!);
-        final col = _levelColor(ch.level(ch.value!), HaloColors.parse(w.color, HaloColors.accent));
+      // bars show magnitude (knock pull is negative), same as the gauge firmware
+      final mag = ch.value?.abs();
+      if (mag != null) {
+        final f = ch.frac(mag);
+        final col = _levelColor(ch.level(mag), HaloColors.parse(w.color, HaloColors.accent));
         c.drawRRect(
             RRect.fromRectAndRadius(
                 Rect.fromLTRB(rect.left, rect.bottom - bh * f, rect.right, rect.bottom), rad),
             Paint()..color = col);
       }
-      final vt = textPainter(_fmt(ch.value, w.dec ?? 1), 's', HaloColors.text);
+      final vt = textPainter(_fmt(mag, w.dec ?? 1), 's', HaloColors.text);
       vt.paint(c, textOrigin(vt, rect.center.dx, rect.bottom + 18, 'c'));
       final it = textPainter('${i + 1}', 's', HaloColors.sub);
       it.paint(c, textOrigin(it, rect.center.dx, rect.bottom + 36, 'c'));

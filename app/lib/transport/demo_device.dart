@@ -55,6 +55,7 @@ class DemoDevice {
             {'ch': 'oil_temp', 'warn': 120, 'crit': 130},
             {'ch': 'coolant', 'warn': 105, 'crit': 112},
             {'ch': 'iat', 'warn': 55, 'crit': 65},
+            {'ch': 'batt', 'warn': 12.0, 'crit': 11.5}, // low limit: crit < warn
           ],
           'shift': {'rpm': [5800, 6000, 6200, 6400]},
           'log': {'hz': 20, 'auto': true, 'pre_s': 10},
@@ -116,11 +117,11 @@ class DemoDevice {
   /// Fills /logs with sample datalogs generated from the simulator.
   void addSampleLogs() {
     final t0 = DateTime.utc(2026, 12, 1, 18, 30, 12);
-    putFile('/logs/20261201_183012.csv',
+    putFile('/logs/log_0001.csv',
         Uint8List.fromList(utf8.encode(sampleLog(start: t0, seconds: 150, hz: 10))),
         t0.millisecondsSinceEpoch ~/ 1000);
     final t1 = DateTime.utc(2026, 12, 3, 7, 15, 44);
-    putFile('/logs/20261203_071544.csv',
+    putFile('/logs/log_0002.csv',
         Uint8List.fromList(utf8.encode(sampleLog(start: t1, seconds: 45, hz: 20, offset: 200))),
         t1.millisecondsSinceEpoch ~/ 1000);
     putFile(

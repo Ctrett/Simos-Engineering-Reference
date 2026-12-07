@@ -168,7 +168,7 @@ String _size(int b) => b < 1024
         ? '${(b / 1024).toStringAsFixed(1)} KB'
         : '${(b / 1024 / 1024).toStringAsFixed(2)} MB';
 
-/// `20261201_183012.csv` -> `2026-12-01 18:30:12`.
+/// `log_0001.csv` -> `2026-12-01 18:30:12`.
 String _pretty(String name) {
   final m = RegExp(r'^(\d{4})(\d{2})(\d{2})_(\d{2})(\d{2})(\d{2})\.csv$').firstMatch(name);
   if (m == null) return name;

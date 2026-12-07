@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../app.dart';
 import '../gen/channels_gen.dart';
+import '../protocol/alerts.dart';
 import '../protocol/units.dart';
 import '../state/app_settings.dart';
 import '../state/device_manager.dart';
@@ -140,7 +141,7 @@ class LiveTile extends StatelessWidget {
   final ChannelInfo channel;
   final LiveData live;
   final DisplayUnits units;
-  final Map<String, ({double? warn, double? crit})> alerts;
+  final Map<String, AlertLimit> alerts;
   const LiveTile(
       {super.key, required this.channel, required this.live, required this.units, this.alerts = const {}});
 
@@ -152,9 +153,10 @@ class LiveTile extends StatelessWidget {
     final a = alerts[channel.key];
     var color = HaloColors.text;
     if (base != null && a != null) {
-      if (a.crit != null && base >= a.crit!) {
+      final lvl = a.level(base);
+      if (lvl == 2) {
         color = HaloColors.crit;
-      } else if (a.warn != null && base >= a.warn!) {
+      } else if (lvl == 1) {
         color = HaloColors.warn;
       }
     }

@@ -53,3 +53,4 @@ app.*.map.json
 /release/
 /test/screenshots/
 android/key.properties
+/android/build/

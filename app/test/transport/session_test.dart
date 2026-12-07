@@ -35,14 +35,14 @@ void main() {
 
   test('LIST', () async {
     final l = await s.list('/logs');
-    expect(l.map((e) => e.name), containsAll(['20261201_183012.csv', 'perf.csv']));
+    expect(l.map((e) => e.name), containsAll(['log_0001.csv', 'perf.csv']));
     final root = await s.list('/cfg');
     expect(root.single.name, 'screens/');
   });
 
   test('READ multi-range with crc32', () async {
     s.readRangeSize = 16 * 1024; // force several ranges
-    final path = '/logs/20261201_183012.csv';
+    final path = '/logs/log_0001.csv';
     final want = dev.files[path]!;
     expect(want.length, greaterThan(100 * 1024));
     final progress = <int>[];

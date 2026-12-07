@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:halo/gen/channels_gen.dart';
+import 'package:halo/protocol/alerts.dart';
 import 'package:halo/protocol/derived.dart';
 import 'package:halo/protocol/layout.dart';
 import 'package:halo/protocol/log_csv.dart';
@@ -43,6 +44,23 @@ void main() {
       final m = {'a': 1.0, 'b': 2.0, 'c': 3.0};
       expect(f.eval((k) => m[k]), closeTo(-1.5, 1e-12));
       expect(() => Formula.parse('a +'), throwsFormatException);
+    });
+  });
+
+  group('alert limits', () {
+    test('high limit', () {
+      const a = AlertLimit(warn: 120, crit: 130);
+      expect(a.below, isFalse);
+      expect([a.level(100), a.level(125), a.level(131)], [0, 1, 2]);
+    });
+    test('low limit inferred from crit < warn', () {
+      final a = AlertLimit.fromJson({'ch': 'batt', 'warn': 12.0, 'crit': 11.5});
+      expect(a.below, isTrue);
+      expect([a.level(14), a.level(11.9), a.level(11)], [0, 1, 2]);
+    });
+    test('explicit below with a single limit', () {
+      final a = AlertLimit.fromJson({'ch': 'batt', 'warn': 12, 'below': true});
+      expect([a.level(13), a.level(11)], [0, 1]);
     });
   });
 

@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:provider/provider.dart';
 
+import 'protocol/alerts.dart';
 import 'state/app_settings.dart';
 import 'state/device_manager.dart';
 import 'state/live_data.dart';
@@ -52,15 +53,10 @@ class AppServices {
   }
 
   static AlertLimits alertsFrom(Object? v) {
-    final out = <String, ({double? warn, double? crit})>{};
+    final out = <String, AlertLimit>{};
     if (v is List) {
       for (final a in v) {
-        if (a is Map && a['ch'] != null) {
-          out[a['ch'].toString()] = (
-            warn: (a['warn'] as num?)?.toDouble(),
-            crit: (a['crit'] as num?)?.toDouble(),
-          );
-        }
+        if (a is Map && a['ch'] != null) out[a['ch'].toString()] = AlertLimit.fromJson(a);
       }
     }
     return out;

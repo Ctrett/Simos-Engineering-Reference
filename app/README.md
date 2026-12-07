@@ -4,7 +4,7 @@ The phone app for the Halo gauge system. It finds Halo devices over BLE, shows l
 layouts, downloads and views logs, runs firmware updates and changes device settings. The contract with
 the firmware is `../spec/` (protocol.md, layout.md, channels.yaml). Change the spec first, then the code.
 
-Package `com.halo.gauge`, app name "Halo". Android minSdk 26. The iOS project is generated but has not been built.
+Package `com.halo.gauge`, app name "Halo". Android minSdk 26, compileSdk 37 (needs the `platforms;android-37.0` SDK package; permission_handler_android requires it). The iOS project is generated but has not been built.
 
 ## Build
 

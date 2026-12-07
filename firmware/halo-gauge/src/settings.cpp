@@ -79,12 +79,11 @@ bool setKey(const char* key, JsonVariantConst v) {
   } else if (!strcmp(key, "link_group")) {
     gS.linkGroup = constrain(v.as<int>(), 0, 8);
   } else if (!strcmp(key, "brightness")) {
-    if (v.is<JsonObjectConst>()) {
-      gS.brightness = v["level"] | gS.brightness;
-      gS.autoDim = v["auto_dim"] | gS.autoDim;
-    } else {
-      gS.brightness = constrain(v.as<int>(), 0, 255);
-    }
+    if (!v.is<int>()) return false;
+    gS.brightness = constrain(v.as<int>(), 0, 255);
+  } else if (!strcmp(key, "auto_dim")) {
+    if (!v.is<bool>()) return false;
+    gS.autoDim = v.as<bool>();
   } else if (!strcmp(key, "screen_off_s")) {
     gS.screenOffS = v.as<int>();
   } else if (!strcmp(key, "alerts")) {
@@ -123,10 +122,8 @@ void getKey(const char* key, JsonDocument& out) {
   } else if (!strcmp(key, "screens")) {
     for (int i = 0; i < gS.screenCount; i++) out.add(gS.screens[i]);
   } else if (!strcmp(key, "link_group")) out.set(gS.linkGroup);
-  else if (!strcmp(key, "brightness")) {
-    out["level"] = gS.brightness;
-    out["auto_dim"] = gS.autoDim;
-  } else if (!strcmp(key, "screen_off_s")) out.set(gS.screenOffS);
+  else if (!strcmp(key, "brightness")) out.set(gS.brightness);
+  else if (!strcmp(key, "auto_dim")) out.set(gS.autoDim); else if (!strcmp(key, "screen_off_s")) out.set(gS.screenOffS);
   else if (!strcmp(key, "alerts")) {
     for (int i = 0; i < gS.alertCount; i++) {
       JsonObject a = out.add<JsonObject>();
@@ -145,7 +142,7 @@ void getKey(const char* key, JsonDocument& out) {
   } else if (!strcmp(key, "role")) out.set(roleNames[gS.role]);
 }
 
-static const char* const KEYS[] = {"name", "units", "screens", "link_group", "brightness", "screen_off_s",
+static const char* const KEYS[] = {"name", "units", "screens", "link_group", "brightness", "auto_dim", "screen_off_s",
                                    "alerts", "shift", "log", "role"};
 
 bool save() {

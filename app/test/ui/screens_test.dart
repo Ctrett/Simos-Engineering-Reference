@@ -148,7 +148,7 @@ void main() {
   testWidgets('log viewer', (tester) async {
     await setPhone(tester);
     final s = await services(tester);
-    final csv = s.demoDevices['DE0001']!.files['/logs/20261201_183012.csv']!;
+    final csv = s.demoDevices['DE0001']!.files['/logs/log_0001.csv']!;
     final log = HaloLog.parse(utf8.decode(csv));
     final key = GlobalKey();
     await tester.pumpWidget(RepaintBoundary(

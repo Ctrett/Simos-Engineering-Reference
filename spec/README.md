@@ -25,3 +25,9 @@ These files are the contract between the firmware and the phone app: **change th
 6. SUBSCRIBE `rate_hz`: 0 = car default rate, 255 = as fast as possible. Make this explicit.
 7. Firmware rollback: hub uses the IDF bootloader (rolls back after one unconfirmed boot); gauge uses its own 3-try counter. Pick one behaviour.
 8. Gauge still hand-codes derived channels; switch it to the generated `DERIVED[]` table.
+9. READ: the `cmd` response can arrive before the last `bulk` chunks on Android; the app waits for the byte count. Put the byte count in the response.
+10. CRC is CRC-32/ISO-HDLC (zlib). Write it down.
+11. Layout min/max/warn/crit are in display units, so a psi layout misreads in bar. Move to base units (like alerts).
+12. Theme colour RGB values aren't in the spec (firmware and app differ slightly). Define them.
+13. Log CSV: `utc` format (gauge writes seconds of day), the `#` first line may break Datazap/MegaLogViewer import - test.
+14. Firmware manifest schema: app accepts `{"images":[{kind, board, version, sha256, url}]}` - adopt it.
