@@ -1,0 +1,65 @@
+{
+ "v": 1,
+ "name": "Lambda",
+ "bg": "#000000",
+ "widgets": [
+  {
+   "type": "arc",
+   "ch": "lambda",
+   "r": 222,
+   "w": 14,
+   "start": 135,
+   "sweep": 270,
+   "color": "accent",
+   "labels": true,
+   "ticks": 0.1,
+   "marker": "lambda_target"
+  },
+  {
+   "type": "label",
+   "text": "LAMBDA",
+   "x": 233,
+   "y": 150,
+   "font": "m",
+   "color": "accent"
+  },
+  {
+   "type": "value",
+   "ch": "lambda",
+   "x": 233,
+   "y": 275,
+   "font": "xl",
+   "dec": 2
+  },
+  {
+   "type": "label",
+   "text": "TARGET",
+   "x": 180,
+   "y": 325,
+   "font": "s",
+   "color": "sub"
+  },
+  {
+   "type": "value",
+   "ch": "lambda_target",
+   "x": 280,
+   "y": 325,
+   "font": "s",
+   "dec": 2,
+   "color": "sub"
+  },
+  {
+   "type": "graph",
+   "ch": "lambda",
+   "x": 133,
+   "y": 345,
+   "w": 200,
+   "h": 40,
+   "seconds": 10
+  },
+  {
+   "type": "shift",
+   "r": 230
+  }
+ ]
+}

@@ -1,0 +1,11 @@
+{
+ "v": 1,
+ "name": "Status",
+ "bg": "#000000",
+ "widgets": [
+  {
+   "type": "app",
+   "app": "status"
+  }
+ ]
+}

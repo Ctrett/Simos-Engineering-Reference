@@ -1,0 +1,56 @@
+{
+ "v": 1,
+ "name": "Boost",
+ "bg": "#000000",
+ "widgets": [
+  {
+   "type": "arc",
+   "ch": "boost",
+   "r": 222,
+   "w": 14,
+   "start": 135,
+   "sweep": 270,
+   "color": "accent",
+   "labels": true,
+   "marker": "boost_target",
+   "peak": true
+  },
+  {
+   "type": "label",
+   "text": "BOOST",
+   "x": 233,
+   "y": 150,
+   "font": "m",
+   "color": "accent"
+  },
+  {
+   "type": "value",
+   "ch": "boost",
+   "x": 233,
+   "y": 275,
+   "font": "xl",
+   "dec": 1
+  },
+  {
+   "type": "unit",
+   "ch": "boost",
+   "x": 233,
+   "y": 312,
+   "font": "m",
+   "color": "sub"
+  },
+  {
+   "type": "peak",
+   "ch": "boost",
+   "x": 233,
+   "y": 362,
+   "font": "s",
+   "dec": 1,
+   "color": "warn"
+  },
+  {
+   "type": "shift",
+   "r": 230
+  }
+ ]
+}

@@ -1,0 +1,97 @@
+{
+ "v": 1,
+ "name": "Temps",
+ "bg": "#000000",
+ "widgets": [
+  {
+   "type": "label",
+   "text": "TEMPS",
+   "x": 233,
+   "y": 92,
+   "font": "m",
+   "color": "accent"
+  },
+  {
+   "type": "label",
+   "text": "OIL",
+   "x": 95,
+   "y": 165,
+   "font": "m",
+   "color": "sub",
+   "align": "l"
+  },
+  {
+   "type": "value",
+   "ch": "oil_temp",
+   "x": 371,
+   "y": 169,
+   "font": "l",
+   "dec": 0,
+   "align": "r"
+  },
+  {
+   "type": "bar",
+   "ch": "oil_temp",
+   "x": 95,
+   "y": 181,
+   "w": 276,
+   "h": 10
+  },
+  {
+   "type": "label",
+   "text": "COOLANT",
+   "x": 95,
+   "y": 260,
+   "font": "m",
+   "color": "sub",
+   "align": "l"
+  },
+  {
+   "type": "value",
+   "ch": "coolant",
+   "x": 371,
+   "y": 264,
+   "font": "l",
+   "dec": 0,
+   "align": "r"
+  },
+  {
+   "type": "bar",
+   "ch": "coolant",
+   "x": 95,
+   "y": 276,
+   "w": 276,
+   "h": 10
+  },
+  {
+   "type": "label",
+   "text": "IAT",
+   "x": 95,
+   "y": 355,
+   "font": "m",
+   "color": "sub",
+   "align": "l"
+  },
+  {
+   "type": "value",
+   "ch": "iat",
+   "x": 371,
+   "y": 359,
+   "font": "l",
+   "dec": 0,
+   "align": "r"
+  },
+  {
+   "type": "bar",
+   "ch": "iat",
+   "x": 95,
+   "y": 371,
+   "w": 276,
+   "h": 10
+  },
+  {
+   "type": "shift",
+   "r": 230
+  }
+ ]
+}

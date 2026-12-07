@@ -1,0 +1,54 @@
+{
+ "v": 1,
+ "name": "RPM",
+ "bg": "#000000",
+ "widgets": [
+  {
+   "type": "arc",
+   "ch": "rpm",
+   "r": 222,
+   "w": 14,
+   "start": 135,
+   "sweep": 270,
+   "color": "accent",
+   "labels": true,
+   "ticks": 1000
+  },
+  {
+   "type": "label",
+   "text": "RPM",
+   "x": 233,
+   "y": 150,
+   "font": "m",
+   "color": "accent"
+  },
+  {
+   "type": "value",
+   "ch": "rpm",
+   "x": 233,
+   "y": 262,
+   "font": "l",
+   "dec": 0
+  },
+  {
+   "type": "gear",
+   "x": 233,
+   "y": 345,
+   "font": "l",
+   "color": "warn"
+  },
+  {
+   "type": "value",
+   "ch": "gps_speed",
+   "x": 233,
+   "y": 385,
+   "font": "s",
+   "dec": 0,
+   "color": "sub"
+  },
+  {
+   "type": "shift",
+   "r": 230
+  }
+ ]
+}
