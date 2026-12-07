@@ -185,7 +185,7 @@ class LiveTile extends StatelessWidget {
                     fontSize: 11, letterSpacing: 1.1, color: HaloColors.sub, fontWeight: FontWeight.w600)),
           ),
           if (peak != null && channel.unit != Unit.gear)
-            Text('▲ ${units.toDisplay(channel.unit, peak).toStringAsFixed(dec)}',
+            Text('max ${units.toDisplay(channel.unit, peak).toStringAsFixed(dec)}',
                 style: const TextStyle(fontSize: 11, color: HaloColors.warn)),
         ]),
         const Spacer(),

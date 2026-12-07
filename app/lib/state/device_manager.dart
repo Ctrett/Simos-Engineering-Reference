@@ -109,7 +109,7 @@ class DeviceManager extends ChangeNotifier {
     } catch (e) {
       connectError = e.toString();
       _state = LinkState.disconnected;
-      await _stateSub?.cancel();
+      _stateSub?.cancel().ignore();
     }
     _connectingId = null;
     notifyListeners();
@@ -119,7 +119,7 @@ class DeviceManager extends ChangeNotifier {
     final s = _session;
     _session = null;
     _connected = null;
-    await _stateSub?.cancel();
+    _stateSub?.cancel().ignore();
     _stateSub = null;
     if (s != null) {
       await s.close();

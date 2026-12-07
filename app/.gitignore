@@ -46,3 +46,10 @@ app.*.map.json
 
 # Widget Preview related
 .widget_preview/
+
+# Halo
+*.apk
+*.aab
+/release/
+/test/screenshots/
+android/key.properties

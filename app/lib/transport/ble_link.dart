@@ -162,10 +162,10 @@ class BleLink implements HaloLink {
   @override
   Future<void> disconnect() async {
     for (final s in _subs) {
-      await s.cancel();
+      s.cancel().ignore();
     }
     _subs.clear();
-    await _conn?.cancel();
+    _conn?.cancel().ignore();
     _conn = null;
     _set(LinkState.disconnected);
   }

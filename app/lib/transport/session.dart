@@ -50,7 +50,7 @@ class HaloSession {
     try {
       await stopLive();
     } catch (_) {}
-    await _cmdSub?.cancel();
+    _cmdSub?.cancel().ignore();
     _cmdSub = null;
     for (final c in _pending.values) {
       if (!c.isCompleted) c.completeError(StateError('disconnected'));
@@ -242,7 +242,7 @@ class HaloSession {
       return data;
     } finally {
       idle?.cancel();
-      await sub.cancel();
+      sub.cancel().ignore();
     }
   }
 
@@ -296,7 +296,7 @@ class HaloSession {
       }
       onProgress?.call(data.length, data.length);
     } finally {
-      await sub.cancel();
+      sub.cancel().ignore();
     }
   }
 }

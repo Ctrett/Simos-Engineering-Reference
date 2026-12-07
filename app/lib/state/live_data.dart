@@ -180,6 +180,7 @@ class LiveData extends ChangeNotifier {
         _history.putIfAbsent(id, () => ListQueue<Sample>()).add(Sample(x, val));
       });
     }
+    notifyListeners();
   }
 
   void start() {
