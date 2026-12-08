@@ -69,8 +69,15 @@ The research found only DIY builds; Etsy, Tindie and AliExpress still need check
   - "custom channel" editor in the app
 - Hub on an Macchina A0 (BLE) for people who don't want to build a dongle. The leader gauge does the polling.
 
+### Post-MVP priority order (agreed with owner, 2026-12-08)
+1. **M2 car test** (below).
+2. **Fault codes:** read/clear DTCs and freeze frames on the engine ECU, then scan other modules (UDS 0x19/0x14 via the hub). Generic code text; no copying of proprietary VW label databases.
+3. **Android Auto, sideload:** the phone mirrors chosen gauge screens to the car display. Personal use via AA developer mode; a Play-compliant template version only if the product ships.
+4. **iOS app.**
+5. **Service resets and curated adaptations:** oil service, battery registration, throttle body adaptation. Each tested on the owner's car, with confirm and backup of the old value. No open-ended coding editor.
+
 ### Explicitly not now
-- **ECU tune flashing.** See section 7. Revisit only as a separate product after a legal review.
+- **ECU tune flashing.** See section 7. Revisit only as a separate product after a legal review. For the owner's own car, SimosTools keeps doing this; the hub must not interfere.
 - Cars other than VW/Audi MQB Simos 18. The architecture allows car profiles (`spec/cars/*.yaml`), but every new ECU needs real testing.
 - Writing to the car (coding, adaptations). That is OBDeleven's territory and needs a different risk posture.
 
